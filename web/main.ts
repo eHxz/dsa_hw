@@ -163,7 +163,7 @@ async function onPick(xy: XY) {
   const action = tool
   setTool()
   try {
-    const res = await rpc<Place | Block>('pick', { xy, tool: action })
+    const res = await rpc<Place | Block>('pick', { xy, tool: action, mode })
     if ('shape' in res) {
       if (
         blocks.some(
@@ -340,6 +340,9 @@ function settings() {
   active('[data-tab]', 'tab', tab)
   $('title').textContent = titles[tab]
   all('[data-tool="end"]')[0].hidden = tab === 'iso' || tab === 'meet'
+  all('[data-tool="block"]')[0].hidden = mode === 'rail'
+  all('[data-tool="stop"]')[0].hidden = mode === 'road'
+  if ((tool === 'block' && mode === 'rail') || (tool === 'stop' && mode === 'road')) setTool()
   for (const e of all('[data-mode]'))
     (e as HTMLButtonElement).disabled = tab === 'meet' && e.dataset.mode === 'road'
   run.querySelector('span')!.textContent = actions[tab]

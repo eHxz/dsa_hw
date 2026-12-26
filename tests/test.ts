@@ -4,7 +4,7 @@ import { Graph, build, TRAIN, CHANGE, WALK } from '../core/graph'
 import { counterexample } from '../core/demo'
 import { Heap, KDTree, tarjan, type XY } from '../core/structure'
 import { search, flood, makeLandmarks, lower, type Weights } from '../core/search'
-import { meeting, isochrone, yen } from '../core/applications'
+import { meeting, isochrone, yen, stationAlternatives } from '../core/applications'
 import { Model, defaults, describe } from '../core/model'
 import { load, random } from './load'
 
@@ -86,6 +86,31 @@ assert.equal(meeting(fair, fair.base, [0, 1, 2], [3, 4], 'sum')?.target, 3)
 assert.equal(meeting(fair, fair.base, [0, 1, 2], [3, 4], 'max')?.target, 4)
 assert.equal(isochrone(fair, fair.base, [0, 1], 1 / 60000)[3], 1)
 assert.equal(isochrone(fair, fair.base, [0, 1], 1 / 60000)[4], Infinity)
+const interchange = toy(7, [
+  [0, 3, 3],
+  [0, 3, 11],
+  [0, 1, 1],
+  [1, 4, 4],
+  [1, 3, 9],
+  [3, 4, 1],
+  [2, 4, 2],
+  [5, 4, 2]
+])
+assert.deepEqual(
+  stationAlternatives(interchange, interchange.base, [0, 1], [3, 4]).map((r) => r.cost),
+  [3, 4, 9]
+)
+assert.deepEqual(stationAlternatives(interchange, interchange.base, [0, 1], [1, 0]), [
+  { cost: 0, path: [] }
+])
+const group = meeting(interchange, interchange.base, [[0, 1], 2, 5], [4], 'max')
+assert.equal(group?.routes[0].cost, 4)
+assert.deepEqual(
+  group?.routes.map((r) => r.cost),
+  [4, 2, 2]
+)
+assert.throws(() => meeting(interchange, interchange.base, [[0, 1], 1, 5], [4], 'sum'))
+console.log('PASS alternative ranking across platforms and multi-platform meeting')
 
 for (let trial = 0; trial < 200; trial++) {
   const arcs: number[][] = []

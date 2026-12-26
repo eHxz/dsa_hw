@@ -2,9 +2,9 @@
   "chrome": "159.0.8154.113",
   "renderer": "ANGLE (AMD, AMD Radeon(TM) 860M Graphics (0x00001114) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   "viewport": "1440 × 900",
-  "fps": 165,
-  "traceHz": 165.6,
-  "observedMs": 1806,
+  "fps": 60,
+  "traceHz": 60.6,
+  "observedMs": 1800,
   "errors": [],
   "remote": [],
   "example": "52.7分钟21.1 km　0 次换乘\n地面道路\n行程详情 ›"

@@ -542,9 +542,10 @@ function yen(g2, w, s2, t2, k = 3, landmarks2, scale = 1) {
   return picked;
 }
 function meeting(g2, w, sources, candidates, objective) {
-  if (sources.length < 3 || sources.length > 5 || new Set(sources).size !== sources.length)
+  const groups = sources.map((s2) => typeof s2 === "number" ? [s2] : [...new Set(s2)]);
+  if (sources.length < 3 || sources.length > 5 || groups.some((s2) => !s2.length) || new Set(groups.flat()).size !== groups.flat().length)
     throw RangeError("\u8BF7\u9009\u62E9 3\u20135 \u4E2A\u4E0D\u540C\u8D77\u70B9");
-  const trees = sources.map((s2) => flood(g2, w, [s2]));
+  const trees = groups.map((s2) => flood(g2, w, s2));
   let best = Infinity, tie = Infinity, winner = -1;
   for (const u of candidates) {
     const times = trees.map((r) => r.d[u]), sum = times.reduce((a, b) => a + b, 0), max = Math.max(...times);
@@ -560,7 +561,11 @@ function meeting(g2, w, sources, candidates, objective) {
   return {
     target,
     score: best,
-    routes: trees.map((r, i2) => ({ cost: r.d[target], path: recover(g2, r.prev, sources[i2], target) }))
+    routes: trees.map((r) => {
+      let source = target;
+      while (r.prev[source] !== -1) source = g2.from[r.prev[source]];
+      return { source, cost: r.d[target], path: recover(g2, r.prev, source, target) };
+    })
   };
 }
 

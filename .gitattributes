@@ -1,0 +1,6 @@
+*.bin binary
+*.pbf binary
+*.pdf binary
+*.png binary
+*.cmd text eol=crlf
+data/*.json text eol=lf

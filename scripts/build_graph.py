@@ -15,7 +15,8 @@ import osmium as osm
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 RAW = Path("raw")
-PBF = RAW / "region.pbf"
+ARCHIVE = Path("sources/beijing-20261225.osm.pbf")
+PBF = ARCHIVE if ARCHIVE.exists() else RAW / "region.pbf"
 BBOX = (116.20, 39.75, 116.55, 40.03)
 URL = "https://download.geofabrik.de/asia/china/beijing/beijing-latest.osm.pbf"
 ROADS = ["motorway", "trunk", "primary", "secondary", "tertiary", "residential", "cycleway"]
@@ -269,8 +270,13 @@ def prepare():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", choices=["all", "prepare", "index", "tiles"], default="all")
+    ap.add_argument("--pbf", type=Path, help="Local PBF to use instead of the bundled snapshot")
     args = ap.parse_args()
     RAW.mkdir(exist_ok=True)
+    if args.pbf:
+        PBF = args.pbf
+        if not PBF.is_file():
+            ap.error("PBF file not found")
     if not PBF.exists() and args.stage != "index":
         urllib.request.urlretrieve(URL, RAW / "download.part")
         (RAW/"download.part").replace(PBF)

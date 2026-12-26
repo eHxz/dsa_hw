@@ -52,6 +52,33 @@ export function yen(
   return picked
 }
 
+/** A station can offer several departure/arrival platforms. No fourth path
+ * for one pair can precede all three cheaper paths for that same pair.
+ * Exclude transfers inside the origin/destination, where a passenger may
+ * already choose the desired platform at zero cost. */
+export function stationAlternatives(
+  g: Graph,
+  w: Weights,
+  origins: number[],
+  goals: number[],
+  k = 3,
+  landmarks?: Uint32Array,
+  scale = 1
+): Route[] {
+  if (k <= 0) return []
+  if (origins.length === 1 && goals.length === 1)
+    return yen(g, w, origins[0], goals[0], k, landmarks, scale)
+  const from = new Set(origins),
+    to = new Set(goals)
+  if (origins.some((id) => to.has(id))) return [{ path: [], cost: 0 }]
+  const restricted = Float64Array.from(w)
+  for (const u of from) for (let j = g.back[u]; j < g.back[u + 1]; j++) restricted[g.rev[j]] = Infinity
+  for (const u of to) for (let e = g.row[u]; e < g.row[u + 1]; e++) restricted[e] = Infinity
+  const paths: Route[] = []
+  for (const u of from) for (const v of to) paths.push(...yen(g, restricted, u, v, k, landmarks, scale))
+  return paths.sort((a, b) => a.cost - b.cost).slice(0, k)
+}
+
 export function isochrone(g: Graph, w: Weights, sources: number[], minutes = 60) {
   if (!sources.length || !Number.isFinite(minutes) || minutes < 0) throw RangeError('出发点或时限无效')
   return flood(g, w, sources, minutes * 60000).d
@@ -60,13 +87,19 @@ export function isochrone(g: Graph, w: Weights, sources: number[], minutes = 60)
 export function meeting(
   g: Graph,
   w: Weights,
-  sources: number[],
+  sources: (number | number[])[],
   candidates: number[],
   objective: 'sum' | 'max'
 ) {
-  if (sources.length < 3 || sources.length > 5 || new Set(sources).size !== sources.length)
+  const groups = sources.map((s) => (typeof s === 'number' ? [s] : [...new Set(s)]))
+  if (
+    sources.length < 3 ||
+    sources.length > 5 ||
+    groups.some((s) => !s.length) ||
+    new Set(groups.flat()).size !== groups.flat().length
+  )
     throw RangeError('请选择 3–5 个不同起点')
-  const trees = sources.map((s) => flood(g, w, [s]))
+  const trees = groups.map((s) => flood(g, w, s))
   let best = Infinity,
     tie = Infinity,
     winner = -1
@@ -86,6 +119,10 @@ export function meeting(
   return {
     target,
     score: best,
-    routes: trees.map((r, i) => ({ cost: r.d[target], path: recover(g, r.prev, sources[i], target) }))
+    routes: trees.map((r) => {
+      let source = target
+      while (r.prev[source] !== -1) source = g.from[r.prev[source]]
+      return { source, cost: r.d[target], path: recover(g, r.prev, source, target) }
+    })
   }
 }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" font-family="Microsoft YaHei,Arial,sans-serif">
+<rect width="960" height="330" rx="17" fill="#102034"/>
+<g fill="#1e344e" stroke="#34536c"><rect x="30" y="58" width="243" height="100" rx="10"/><rect x="323" y="58" width="300" height="100" rx="10"/><rect x="673" y="58" width="257" height="100" rx="10"/><rect x="30" y="190" width="243" height="110" rx="10"/><rect x="323" y="190" width="300" height="110" rx="10"/><rect x="673" y="190" width="257" height="110" rx="10"/></g>
+<g fill="#50e2c2" font-size="17"><text x="32" y="36">01　离线提取</text><text x="325" y="36">02　静态文件与计算线程</text><text x="675" y="36">03　浏览器主线程</text></g>
+<g stroke="#58b4c7" stroke-width="2.5" fill="none"><path d="M275 108h43l-9-7m9 7-9 7M800 158V173H580v14l-7-8m7 8 7-8M152 300v15H798v-12l-7 8m7-8 7 8M625 245h43l-9-7m9 7-9 7M473 158v29l-7-8m7 8 7-8"/></g>
+<g font-size="19" font-weight="bold" fill="#ecf5ff"><text x="48" y="90">OSM · 道路与轨道</text><text x="341" y="90">CSR + 反向索引 + ALT</text><text x="691" y="90">查询与参数</text><text x="48" y="224">地图上下文</text><text x="341" y="224">Web Worker · core/</text><text x="691" y="224">MapLibre + deck.gl</text></g>
+<g fill="#bbcee6" font-size="15"><text x="48" y="118">PBF + 跨省站序补丁</text><text x="48" y="141">分段压缩 · 轨道折线匹配</text><text x="341" y="118">Tarjan 主分量 · 站台与接驳</text><text x="341" y="141">16 个地标 × 两个方向</text><text x="691" y="118">时刻、偏好与临时封路</text><text x="691" y="141">主线程只接收展示所需数据</text><text x="48" y="252">455 个本地 MVT 瓦片</text><text x="48" y="276">静态底图直接交给 MapLibre</text><text x="341" y="252">KD 树 · 权值快照 · 最短路</text><text x="341" y="276">输出路径、探索次序或可达点</text><text x="691" y="252">直线探索树 · 弯道路线</text><text x="691" y="276">GPU 按步数过滤回放</text></g>
+</svg>

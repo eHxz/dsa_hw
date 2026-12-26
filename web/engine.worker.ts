@@ -3,7 +3,7 @@ import { KDTree, type XY } from '../core/structure'
 import { surfaceIndex, campuses } from '../core/places'
 import { Model, describe, type Profile } from '../core/model'
 import { search, flood, type Method } from '../core/search'
-import { isochrone, meeting, yen, type Route } from '../core/applications'
+import { isochrone, meeting, stationAlternatives, type Route } from '../core/applications'
 import { counterexample } from '../core/demo'
 
 export type Tab = 'race' | 'yen' | 'iso' | 'meet'
@@ -17,7 +17,7 @@ export type Request = {
   limit: number
 }
 export type Block = { name: string; closed: number[]; blocked: number[]; shape: XY[] }
-type Pick = { xy: XY; tool: 'start' | 'end' | 'block' | 'stop' }
+type Pick = { xy: XY; tool: 'start' | 'end' | 'block' | 'stop'; mode: Profile['mode'] }
 let g: Graph, model: Model, alt: Uint32Array, surface: KDTree, stations: KDTree
 const groups = new Map<string, number[]>()
 async function init() {
@@ -68,7 +68,7 @@ export type Network = Awaited<ReturnType<typeof init>>
 function stop(id: number) {
   return g.meta.stops[id - g.meta.roads]
 }
-function pick({ xy, tool }: Pick): Block | Place {
+function pick({ xy, tool, mode }: Pick): Block | Place {
   const nearest = stations.nearest(...xy)
   if (tool === 'stop') {
     const name = stop(nearest).name
@@ -86,7 +86,7 @@ function pick({ xy, tool }: Pick): Block | Place {
       edge = -1
     // A click can be halfway along a long polyline. Compare segment projections.
     for (let i = 0; i < g.m; i++) {
-      if (g.kind[i] >= TRAIN) continue
+      if (g.kind[i] >= TRAIN || (mode === 'bike' ? g.kind[i] <= 1 : g.kind[i] === 6)) continue
       const u = g.from[i],
         radius = g.metres[i] + Math.min(600, Math.sqrt(best))
       if (Math.abs(g.x[u] - x) * 85000 > radius || Math.abs(g.y[u] - y) * 111000 > radius) continue
@@ -141,7 +141,7 @@ function run(r: Request) {
     return place.station && (x < l || y < b || x > h || y > t) ? groups.get(place.name)! : [id]
   })
   let [s, t] = choices.map((a) => a[0])
-  if (tab === 'race' || tab === 'yen') {
+  if (tab === 'race') {
     if (choices[0].length > 1 || choices[1].length > 1) {
       let best = Infinity
       for (const u of choices[0]) {
@@ -250,7 +250,8 @@ function run(r: Request) {
       routes.push(pack(res, method === 'td'))
     }
   } else if (tab === 'yen') {
-    for (const route of yen(g, w, s, t, 3, alt, p.alpha)) routes.push(pack(route))
+    for (const route of stationAlternatives(g, w, choices[0], choices[1], 3, alt, p.alpha))
+      routes.push(pack(route))
     if (!routes.length) throw Error('无可达路线，请更换起终点或解除限制')
   } else if (tab === 'iso') {
     const d = isochrone(g, snap.time, choices.flat(), r.limit)
@@ -266,13 +267,16 @@ function run(r: Request) {
     const result = meeting(
       g,
       snap.time,
-      starts,
+      choices,
       g.meta.stops.map((x) => x.id),
       r.objective
     )
     if (!result) throw Error('找不到所有人都能抵达的站点')
     pins.push({ name: stop(result.target).name, xy: g.point(result.target) })
-    for (const route of result.routes) routes.push(pack(route))
+    for (const [i, route] of result.routes.entries()) {
+      pins[i].xy = g.point(route.source)
+      routes.push(pack(route))
+    }
   }
   return { tab, routes, races, pins, reach, counts, elapsed: performance.now() - begin }
 }

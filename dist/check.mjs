@@ -527,14 +527,28 @@ function yen(g2, w, s2, t2, k = 3, landmarks2, scale = 1) {
   }
   return picked;
 }
+function stationAlternatives(g2, w, origins, goals, k = 3, landmarks2, scale = 1) {
+  if (k <= 0) return [];
+  if (origins.length === 1 && goals.length === 1)
+    return yen(g2, w, origins[0], goals[0], k, landmarks2, scale);
+  const from = new Set(origins), to = new Set(goals);
+  if (origins.some((id) => to.has(id))) return [{ path: [], cost: 0 }];
+  const restricted = Float64Array.from(w);
+  for (const u of from) for (let j = g2.back[u]; j < g2.back[u + 1]; j++) restricted[g2.rev[j]] = Infinity;
+  for (const u of to) for (let e = g2.row[u]; e < g2.row[u + 1]; e++) restricted[e] = Infinity;
+  const paths = [];
+  for (const u of from) for (const v of to) paths.push(...yen(g2, restricted, u, v, k, landmarks2, scale));
+  return paths.sort((a, b) => a.cost - b.cost).slice(0, k);
+}
 function isochrone(g2, w, sources, minutes = 60) {
   if (!sources.length || !Number.isFinite(minutes) || minutes < 0) throw RangeError("\u51FA\u53D1\u70B9\u6216\u65F6\u9650\u65E0\u6548");
   return flood(g2, w, sources, minutes * 6e4).d;
 }
 function meeting(g2, w, sources, candidates, objective) {
-  if (sources.length < 3 || sources.length > 5 || new Set(sources).size !== sources.length)
+  const groups = sources.map((s2) => typeof s2 === "number" ? [s2] : [...new Set(s2)]);
+  if (sources.length < 3 || sources.length > 5 || groups.some((s2) => !s2.length) || new Set(groups.flat()).size !== groups.flat().length)
     throw RangeError("\u8BF7\u9009\u62E9 3\u20135 \u4E2A\u4E0D\u540C\u8D77\u70B9");
-  const trees = sources.map((s2) => flood(g2, w, [s2]));
+  const trees = groups.map((s2) => flood(g2, w, s2));
   let best = Infinity, tie = Infinity, winner = -1;
   for (const u of candidates) {
     const times = trees.map((r) => r.d[u]), sum = times.reduce((a, b) => a + b, 0), max = Math.max(...times);
@@ -550,7 +564,11 @@ function meeting(g2, w, sources, candidates, objective) {
   return {
     target,
     score: best,
-    routes: trees.map((r, i) => ({ cost: r.d[target], path: recover(g2, r.prev, sources[i], target) }))
+    routes: trees.map((r) => {
+      let source = target;
+      while (r.prev[source] !== -1) source = g2.from[r.prev[source]];
+      return { source, cost: r.d[target], path: recover(g2, r.prev, source, target) };
+    })
   };
 }
 
@@ -728,6 +746,31 @@ assert.equal(meeting(fair, fair.base, [0, 1, 2], [3, 4], "sum")?.target, 3);
 assert.equal(meeting(fair, fair.base, [0, 1, 2], [3, 4], "max")?.target, 4);
 assert.equal(isochrone(fair, fair.base, [0, 1], 1 / 6e4)[3], 1);
 assert.equal(isochrone(fair, fair.base, [0, 1], 1 / 6e4)[4], Infinity);
+var interchange = toy(7, [
+  [0, 3, 3],
+  [0, 3, 11],
+  [0, 1, 1],
+  [1, 4, 4],
+  [1, 3, 9],
+  [3, 4, 1],
+  [2, 4, 2],
+  [5, 4, 2]
+]);
+assert.deepEqual(
+  stationAlternatives(interchange, interchange.base, [0, 1], [3, 4]).map((r) => r.cost),
+  [3, 4, 9]
+);
+assert.deepEqual(stationAlternatives(interchange, interchange.base, [0, 1], [1, 0]), [
+  { cost: 0, path: [] }
+]);
+var group = meeting(interchange, interchange.base, [[0, 1], 2, 5], [4], "max");
+assert.equal(group?.routes[0].cost, 4);
+assert.deepEqual(
+  group?.routes.map((r) => r.cost),
+  [4, 2, 2]
+);
+assert.throws(() => meeting(interchange, interchange.base, [[0, 1], 1, 5], [4], "sum"));
+console.log("PASS alternative ranking across platforms and multi-platform meeting");
 for (let trial = 0; trial < 200; trial++) {
   const arcs = [];
   for (let u = 0; u < 7; u++)

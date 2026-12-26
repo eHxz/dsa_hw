@@ -13,7 +13,8 @@
     "start": "node serve.mjs",
     "browser": "node tests/browser.mjs",
     "shots": "node tests/browser.mjs --shots",
-    "verify": "node dist/check.mjs"
+    "verify": "node dist/check.mjs",
+    "report": "node scripts/report.mjs"
   },
   "dependencies": {
     "@deck.gl/core": "9.2",

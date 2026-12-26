@@ -1,7 +1,7 @@
-
 > beijing-commute-graph@1.0.0 test
 > tsx tests/test.ts
 
+PASS alternative ranking across platforms and multi-platform meeting
 PASS heap, iterative SCC, boundary cases, A* counterexample, 200 exhaustive multigraphs including Yen and FIFO TD
 PASS rail coverage, interchange edges, closures, real Yen, multi-source vs two independent floods
 PASS reverse CSR, strong connectivity, ALT rebuild and consistency, all-edge FIFO samples, KD vs scan
