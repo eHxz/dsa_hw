@@ -4,7 +4,7 @@ import {build,TRAIN,WALK,CHANGE,type Stop,type Arc,type Service} from '../core/g
 import {makeLandmarks} from '../core/search'
 
 type Road=[number,number,number,number,number,number,number,number,string,XY[],number]
-type Line={name:string,relation:number,color:string,stops:[string,number,number][]}
+type Line={name:string,relation:number,color:string,stops:[string,number,number][],shapes:([number,XY[]]|null)[]}
 const {nodes,edges,lines,raw,timestamp,bbox,sha256}:{nodes:XY[],edges:Road[],lines:Line[],raw:number,timestamp:string,bbox:number[],sha256:string}=JSON.parse(readFileSync('raw/roads.json','utf8'))
 const adj:number[][]=nodes.map(()=>[])
 for(const [u,v] of edges)adj[u].push(v)
@@ -26,7 +26,7 @@ const services:Service[]=[],stops:Stop[]=[],byName=new Map<string,Stop[]>()
 const length=(a:number,b:number)=>distance(...points[a],...points[b])
 const wait=(line:string)=>line.includes('机场')?240:90
 const major=new Set(['西直门','国贸','东直门','望京西','木樨地'])
-for(const {name:line,relation,color,stops:seq} of lines){
+for(const {name:line,relation,color,stops:seq,shapes} of lines){
  const ids=seq.map(([name,x,y])=>{
   const group=byName.get(name)??[]
   const same=group.find(s=>s.line===line)
@@ -52,13 +52,13 @@ for(const {name:line,relation,color,stops:seq} of lines){
   return id
  })
  services.push({name:line,relation,color,ids})
- const speed=line==='大兴机场线'?88:line==='首都机场线'?61:['亦庄T1线','西郊线'].includes(line)?26:['17号线','18号线','19号线'].includes(line)?58:43
+ const speed=line==='大兴机场线'?88:line==='22号线'?65:line==='首都机场线'?61:['亦庄T1线','西郊线'].includes(line)?26:['17号线','18号线','19号线'].includes(line)?58:43
  for(let i=1;i<ids.length;i++){
   const u=ids[i-1],v=ids[i]
-  const metres=length(u,v)*1.065
+  const [metres,geometry]=shapes[i-1]??[length(u,v)*1.065,[]]
   const base=metres*3600/speed+28500
-  arcs.push({u,v,kind:TRAIN,name:line,metres,base,speed})
-  if(line!=='首都机场线')arcs.push({u:v,v:u,kind:TRAIN,name:line,metres,base,speed})
+  arcs.push({u,v,kind:TRAIN,name:line,metres,base,speed,geometry})
+  if(line!=='首都机场线')arcs.push({u:v,v:u,kind:TRAIN,name:line,metres,base,speed,geometry:geometry.slice().reverse()})
  }
 }
 const ring:XY[]=[[116.22,40.01],[116.4,40.02],[116.53,40],[116.54,39.9],[116.52,39.77],[116.39,39.76],[116.23,39.77],[116.21,39.91]]

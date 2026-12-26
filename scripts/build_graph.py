@@ -4,6 +4,7 @@ from math import sin, cos, asin, sqrt, radians
 from collections import defaultdict, Counter
 import argparse
 import hashlib
+import heapq
 import json
 import re
 import subprocess
@@ -46,24 +47,102 @@ def number(s, default):
     return int(m[0]) if m else default
 
 
+def rail_shapes(ids, ways, coords):
+    """Follow geometry on the track subgraph of ONE route relation only.
+    None marks an incomplete track or an implausible detour.
+    """
+    # Some station centroids (line 18) are not themselves vertices of a way.
+    # Insert them at their closest segment, preserving the actual track bends.
+    on_track = {u for way in ways for u in way}
+    for i in ids:
+        if i in on_track:
+            continue
+        x, y = coords[i]
+        best = 150**2
+        target = None
+        for wi, way in enumerate(ways):
+            for j, (u, v) in enumerate(zip(way, way[1:])):
+                a, b = coords[u]
+                c, d = coords[v]
+                dx, dy = (c-a)*85200, (d-b)*111200
+                px, py = (x-a)*85200, (y-b)*111200
+                k = max(0, min(1, (px*dx+py*dy)/(dx*dx+dy*dy or 1)))
+                square = (px-k*dx)**2+(py-k*dy)**2
+                if square < best:
+                    best, target = square, (wi, j+1)
+        if target:
+            wi, j = target
+            ways[wi] = ways[wi][:j] + [i] + ways[wi][j:]
+    links = defaultdict(list)
+    for path in ways:
+        for u, v in zip(path, path[1:]):
+            length = distance(coords[u], coords[v])
+            links[u].append((v, length))
+            links[v].append((u, length))
+    result = []
+    for start, end in zip(ids, ids[1:]):
+        queue = [(0, start)]
+        best, prev = {start: 0}, {}
+        while queue:
+            d, u = heapq.heappop(queue)
+            if u == end:
+                break
+            if d != best[u]:
+                continue
+            for v, length in links[u]:
+                if d + length < best.get(v, float("inf")):
+                    best[v] = d + length
+                    prev[v] = u
+                    heapq.heappush(queue, (best[v], v))
+        if end not in prev or best[end] > 2.4*distance(coords[start], coords[end]):
+            result.append(None)
+            continue
+        u, bends = prev[end], []
+        while u != start:
+            bends.append(coords[u])
+            u = prev[u]
+        result.append([round(best[end], 3), bends[::-1]])
+    return result
+
+
 def metro():
     relations = {}
     needed = set()
+    tracks = {}
+    way_ids = set()
     for r in osm.FileProcessor(str(PBF), osm.osm.RELATION):
         if r.id in SERVICES:
-            ids = [m.ref for m in r.members if m.type == "n" and m.role.startswith("stop")]
+            # Five intermediate stations of line 18 have a blank member role.
+            ids = [m.ref for m in r.members if m.type == "n" and
+                   (m.role.startswith("stop") or (r.id == 20010805 and not m.role))]
+            tracks[r.id] = [m.ref for m in r.members if m.type == "w" and not m.role.startswith("platform")]
+            way_ids.update(tracks[r.id])
             needed.update(ids)
             relations[r.id] = (r.tags.get("colour", "#8c76ba"), ids)
     stops = {}
     for n in osm.FileProcessor(str(PBF), osm.osm.NODE).with_filter(osm.filter.IdFilter(needed)):
         name = re.sub("（.*?号线）", "", n.tags["name"])
-        stops[n.id] = [name, n.location.lon, n.location.lat]
+        stops[n.id] = ["运河商务区" if name == "通州北关" else name, n.location.lon, n.location.lat]
+    paths, coords = {}, {}
+    source = osm.FileProcessor(str(PBF), osm.osm.WAY | osm.osm.NODE).with_locations()
+    for w in source.with_filter(osm.filter.EntityFilter(osm.osm.WAY)).with_filter(osm.filter.IdFilter(way_ids)):
+        paths[w.id] = [n.ref for n in w.nodes if n.location.valid()]
+        coords.update({n.ref: (n.lon, n.lat) for n in w.nodes if n.location.valid()})
+    coords.update({i: (x, y) for i, (_, x, y) in stops.items()})
     lines = []
     for rid, name in SERVICES.items():
         color, ids = relations[rid]
         if len(ids) < 3:
             raise ValueError(f"Review changed OSM relation {rid}")
-        lines.append(dict(name=name, color=color, relation=rid, stops=[stops[i] for i in ids]))
+        shapes = rail_shapes(ids, [paths.get(w, []) for w in tracks[rid]], coords)
+        lines.append(dict(name=name, color=color, relation=rid, stops=[stops[i] for i in ids], shapes=shapes))
+    # Day-of-opening OSM supplement, including stops outside the Beijing PBF.
+    patch = json.loads(Path("scripts/line22.json").read_text(encoding="utf8"))
+    coords = {int(i): p for i, p in patch["coords"].items()}
+    shapes = rail_shapes([i for i, _ in patch["stops"]], patch["ways"], coords)
+    lines.append(dict(name=patch["name"], color=patch["color"], relation=patch["relation"],
+                      stops=[[name, *coords[i]] for i, name in patch["stops"]], shapes=shapes))
+    print("track matches:", sum(bool(s) for l in lines for s in l["shapes"]), "/", sum(len(l["shapes"]) for l in lines))
     return lines
 
 
