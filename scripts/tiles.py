@@ -3,7 +3,6 @@ from collections import defaultdict
 from math import asinh, tan, radians, pi, floor
 from pathlib import Path
 from shapely.geometry import Polygon, LineString, box
-from shapely import affinity
 import osmium as osm
 import mapbox_vector_tile as mvt
 from build_graph import ROADS, number
@@ -31,15 +30,32 @@ def style(tags):
 
 
 def generate(pbf, bounds):
+    # A low-zoom context map for the outlying railway terminals is separate
+    # from the graph. No extra road can become a routing edge here.
+    pyramid(pbf, (115.87, 39.42, 117.26, 40.39), True)
+    pyramid(pbf, bounds, False)
+
+
+def pyramid(pbf, bounds, overview):
     x0, y0 = project(bounds[0], bounds[3])
     x1, y1 = project(bounds[2], bounds[1])
     tiles = defaultdict(lambda: defaultdict(list))
+    end = 10 if overview else 14
+    folder = "context" if overview else "tiles"
+    for z in range(8 if overview else 10, end+1):
+        for x in range(floor(x0*(2**z)), floor(x1*(2**z))+1):
+            for y in range(floor(y0*(2**z)), floor(y1*(2**z))+1):
+                tiles[z,x,y]["roads"] = []
     ways = osm.FileProcessor(str(pbf), osm.osm.NODE | osm.osm.WAY).with_locations()
     for way in ways.with_filter(osm.filter.EntityFilter(osm.osm.WAY)):
         spec = style(way.tags)
         if not spec or len(way.nodes) < 2:
             continue
         layer, props, start = spec
+        if overview:
+            if layer == "buildings" or (layer == "roads" and props["k"] > 2):
+                continue
+            start = 8 if layer != "roads" else 8+props["k"]
         n = way.nodes[0]
         if not n.location.valid() or not (bounds[0]-.05 < n.lon < bounds[2]+.05 and bounds[1]-.05 < n.lat < bounds[3]+.05):
             continue
@@ -53,7 +69,7 @@ def generate(pbf, bounds):
             continue
         if area and not g.is_valid:
             g = g.buffer(0)
-        for z in range(start,15):
+        for z in range(start,end+1):
             s = 2**z
             if area and g.area*(256*s)**2 < 1:
                 continue
@@ -68,7 +84,7 @@ def generate(pbf, bounds):
                     tiles[z,x,y][layer].append({"geometry":part, "properties":props})
     for (z,x,y), layers in sorted(tiles.items()):
         s = 2**z
-        target = Path(f"data/tiles/{z}/{x}/{y}.pbf")
+        target = Path(f"data/{folder}/{z}/{x}/{y}.pbf")
         target.parent.mkdir(parents=True, exist_ok=True)
         options = dict(quantize_bounds=(x/s,y/s,(x+1)/s,(y+1)/s), y_coord_down=True)
         target.write_bytes(mvt.encode([{"name":k,"features":v} for k,v in layers.items()],default_options=options))

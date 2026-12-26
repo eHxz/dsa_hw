@@ -277,7 +277,10 @@ if __name__ == "__main__":
     if args.stage in ("all", "prepare"):
         prepare()
     if args.stage in ("all", "index"):
-        subprocess.run(["npm.cmd" if os.name == "nt" else "npm", "run", "index"], check=True)
+        if Path("node_modules/tsx").exists():
+            subprocess.run(["npm.cmd" if os.name == "nt" else "npm", "run", "index"], check=True)
+        else:
+            subprocess.run(["node", "dist/index.mjs"], check=True)
     if args.stage in ("all", "tiles"):
         from tiles import generate
         generate(PBF, BBOX)

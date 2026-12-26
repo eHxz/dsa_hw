@@ -1,89 +1,232 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>京行 · 北京通勤沙盘</title>
-<meta name="theme-color" content="#0d1828"><link rel="icon" href="data:,">
-  <script type="module" crossorigin src="/assets/index-DAOSUJnK.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CkhGoyp8.css">
-</head>
-<body>
-<header>
-<div class="brand">
-<svg class="mark" viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#4ce5c2"/><path d="M11 30V19Q11 13 17 13H30M11 26H24Q30 26 30 20V12" stroke="#0d2630" stroke-width="3.6" stroke-linecap="round"/><circle cx="11" cy="27" r="4.2" fill="#0d2630"/><circle cx="30" cy="13" r="4.2" fill="#0d2630"/><circle cx="20.5" cy="19.5" r="2.5" fill="#0d2630"/></svg>
-<div><strong>京行<span>通勤沙盘</span></strong><small>BEIJING COMMUTE GRAPH</small></div></div>
-<nav>
-<button data-tab="race" class="active"><i data-icon="race"></i>算法竞速</button>
-<button data-tab="yen"><i data-icon="route"></i>备选路线</button>
-<button data-tab="iso"><i data-icon="iso"></i>等时圈</button>
-<button data-tab="meet"><i data-icon="meet"></i>跨校约饭</button>
-</nav>
-<div class="status"><span class="dot"></span>离线数据</div>
-<button id="help"><i data-icon="help"></i><span>使用指南</span></button>
-</header>
-<main>
-<aside>
-<div class="scroll">
-<div class="row"><h2 id="title">通勤设置</h2><button id="reset"><i data-icon="reset"></i>重置</button></div>
-<div id="points"></div>
-<div id="placeOptions" hidden></div>
-<div class="modes" id="modes">
-<button data-mode="mixed" class="active" title="地面用车与地铁接驳"><i data-icon="mixed"></i>综合</button>
-<button data-mode="bike" title="骑行与地铁接驳"><i data-icon="bike"></i>骑行接驳</button>
-<button data-mode="road"><i data-icon="car"></i>驾车</button>
-<button data-mode="rail"><i data-icon="rail"></i>地铁</button>
-</div>
-<section>
-<div class="row"><h3><i data-icon="clock"></i>出发时间</h3><span class="badge" id="peak"></span><output id="time">08:00</output></div>
-<input type="range" id="minute" min="360" max="1320" step="5" value="480" aria-label="出发时间">
-<div class="ticks"><button data-min="360">06:00</button><button data-min="600">10:00</button><button data-min="840">14:00</button><button data-min="1080">18:00</button><button data-min="1320">22:00</button></div>
-</section>
-<section id="raceOptions">
-<h3><i data-icon="race"></i>竞速算法</h3>
-<div class="pair"><label class="combo blue"><select id="a" aria-label="算法 A"></select></label><b>VS</b><label class="combo orange"><select id="b" aria-label="算法 B"></select></label></div>
-</section>
-<section id="weights">
-<div class="row"><h3><i data-icon="sliders"></i>通勤偏好</h3><button id="formula" title="查看权值公式"><i data-icon="info"></i></button></div>
-<div class="chips" id="presets"><button data-preset="0" class="active">时间优先</button><button data-preset="1">舒适优先</button><button data-preset="2">少换乘</button></div>
-<label class="weight">时间 <em>α</em><input id="alpha" type="range" min=".25" max="2" step=".05" value="1"><output>1.00</output></label>
-<label class="weight">拥挤 <em>β</em><input id="beta" type="range" min="0" max="2" step=".05" value="0"><output>0.00</output></label>
-<label class="weight">换乘 <em>γ</em><input id="gamma" type="range" min="0" max="2" step=".05" value="0"><output>0.00</output></label>
-</section>
-<section id="application" hidden></section>
-<div id="restrictions"></div>
-</div>
-<div class="submit"><button id="run" disabled><i data-icon="play"></i><span>加载路网…</span></button></div>
-</aside>
-<div id="stage">
-<div id="map"></div><div id="labels"></div>
-<div class="toolbar glass">
-<button data-tool="start"><i data-icon="pin"></i>选起点</button><button data-tool="end"><i data-icon="flag"></i>选终点</button>
-<span></span>
-<button data-tool="block"><i data-icon="block"></i>封路</button><button data-tool="stop"><i data-icon="stop"></i>停站</button>
-</div>
-<div class="maptools glass">
-<button id="plus" title="放大"><i data-icon="plus"></i></button>
-<button id="minus" title="缩小"><i data-icon="minus"></i></button>
-<button id="fit" title="显示完整路线"><i data-icon="fit"></i></button>
-<button id="tilt" title="查看终点 3D 建筑">3D</button>
-<button id="layers" title="地图图层"><i data-icon="layers"></i></button>
-</div>
-<div id="visibility" class="glass" hidden><label><input type="checkbox" checked id="metro">轨道线网</label><label><input type="checkbox" checked id="tree">搜索树</label></div>
-<div id="toast" class="glass" role="status" hidden></div>
-<button id="settings"><i data-icon="sliders"></i>设置</button>
-<div id="results" class="glass" hidden></div>
-<footer><span id="scale"></span><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> · ODbL</span></footer>
-</div>
-</main>
-<dialog id="guide"><div class="row"><h2>使用指南</h2><button id="close"><i data-icon="close"></i></button></div>
-<h3>在北京路网上做一次对照实验</h3>
-<p>输入高校或车站，或先选地图工具再点击路口。综合模式以地面用车和地铁接驳，骑行接驳避开高速和快速路。纯地铁按最近站的站台计算，不含首次候车和进出站。地面道路只覆盖五环附近的数据框。</p>
-<h3>读懂算法竞速</h3>
-<p>两组颜色代表不同的搜索树。播放轴按扩展顺序同步，显示的毫秒数只计搜索与记录，不含加载与绘图。点击算法卡查看对应路线。3D 按钮拉近终点，再按一次恢复全程。</p>
-<p class="equation">w = α × 耗时 + β × 不适 + γ × 换乘罚时</p>
-<p>不适包括堵车延误、高峰拥挤与步行负担。每次站内换乘额外计 5 分钟偏好罚时。TD 按抵达每条边时的时刻更新速度，竞速双方均以物理时间为目标。其他静态算法使用出发时刻的快照。</p>
-<h3>试试改变约束</h3>
-<p>封路会关闭最近路段及对应反向边，停站会移除同名站台及相连边，包含穿站列车。点左侧红色记录可撤销。备选路线按同一权重取前三条无环路径，局部路段可能高度重合。</p>
-<p>等时圈显示各起点可达节点的并集。约饭在所有站台中选总时间或最大时间最小的会面点。两者都按快照物理耗时计算。</p>
-<p class="muted">教学模拟 · 数据快照 2026-12-25 · 无实时路况、班次或限行信息。请勿用于实际驾驶导航。</p></dialog>
-<dialog id="journey"><div class="row"><h2>行程详情</h2><button id="closeTrip" aria-label="关闭行程"><i data-icon="close"></i></button></div><div id="legs"></div></dialog>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>京行 · 北京通勤沙盘</title>
+    <meta name="theme-color" content="#0d1828" />
+    <link rel="icon" href="data:," />
+    <script type="module" crossorigin src="/assets/index-t64Hd5s-.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BAQQlPz-.css">
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="40" height="40" rx="12" fill="#4ce5c2" />
+          <path
+            d="M11 30V19Q11 13 17 13H30M11 26H24Q30 26 30 20V12"
+            stroke="#0d2630"
+            stroke-width="3.6"
+            stroke-linecap="round"
+          />
+          <circle cx="11" cy="27" r="4.2" fill="#0d2630" />
+          <circle cx="30" cy="13" r="4.2" fill="#0d2630" />
+          <circle cx="20.5" cy="19.5" r="2.5" fill="#0d2630" />
+        </svg>
+        <div>
+          <strong>京行<span>通勤沙盘</span></strong
+          ><small>BEIJING COMMUTE GRAPH</small>
+        </div>
+      </div>
+      <nav>
+        <button data-tab="race" class="active"><i data-icon="race"></i>算法竞速</button>
+        <button data-tab="yen"><i data-icon="route"></i>备选路线</button>
+        <button data-tab="iso"><i data-icon="iso"></i>等时圈</button>
+        <button data-tab="meet"><i data-icon="meet"></i>跨校约饭</button>
+      </nav>
+      <div class="status"><span class="dot"></span>离线数据</div>
+      <button id="help"><i data-icon="help"></i><span>使用指南</span></button>
+    </header>
+    <main>
+      <aside>
+        <div class="scroll">
+          <div class="row">
+            <h2 id="title">通勤设置</h2>
+            <button id="reset"><i data-icon="reset"></i>重置</button>
+          </div>
+          <div id="points"></div>
+          <div id="placeOptions" hidden></div>
+          <div class="modes" id="modes">
+            <button data-mode="mixed" class="active" title="地面用车与地铁接驳">
+              <i data-icon="mixed"></i>车轨接驳
+            </button>
+            <button data-mode="bike" title="骑行与地铁接驳"><i data-icon="bike"></i>骑行接驳</button>
+            <button data-mode="road"><i data-icon="car"></i>驾车</button>
+            <button data-mode="rail"><i data-icon="rail"></i>地铁</button>
+          </div>
+          <section>
+            <div class="row">
+              <h3><i data-icon="clock"></i>出发时间</h3>
+              <span class="badge" id="peak"></span><output id="time">08:00</output>
+            </div>
+            <input
+              type="range"
+              id="minute"
+              min="360"
+              max="1320"
+              step="5"
+              value="480"
+              aria-label="出发时间"
+            />
+            <div class="ticks">
+              <button data-min="360">06:00</button><button data-min="600">10:00</button
+              ><button data-min="840">14:00</button><button data-min="1080">18:00</button
+              ><button data-min="1320">22:00</button>
+            </div>
+          </section>
+          <section id="raceOptions">
+            <div class="row">
+              <h3><i data-icon="race"></i>竞速算法</h3>
+              <button id="demo">A* 反例实验 ›</button>
+            </div>
+            <div class="pair">
+              <label class="combo blue"><select id="a" aria-label="算法 A"></select></label><b>VS</b
+              ><label class="combo orange"><select id="b" aria-label="算法 B"></select></label>
+            </div>
+          </section>
+          <section id="weights">
+            <div class="row">
+              <h3><i data-icon="sliders"></i>通勤偏好</h3>
+              <button id="formula" title="查看权值公式"><i data-icon="info"></i></button>
+            </div>
+            <div class="chips" id="presets">
+              <button data-preset="0" class="active">时间优先</button
+              ><button data-preset="1">舒适优先</button><button data-preset="2">少换乘</button>
+            </div>
+            <label class="weight"
+              >时间 <em>α</em
+              ><input id="alpha" type="range" min=".25" max="2" step=".05" value="1" /><output
+                >1.00</output
+              ></label
+            >
+            <label class="weight"
+              >拥挤 <em>β</em
+              ><input id="beta" type="range" min="0" max="2" step=".05" value="0" /><output
+                >0.00</output
+              ></label
+            >
+            <label class="weight"
+              >换乘 <em>γ</em
+              ><input id="gamma" type="range" min="0" max="2" step=".05" value="0" /><output
+                >0.00</output
+              ></label
+            >
+          </section>
+          <section id="application" hidden></section>
+          <div id="restrictions"></div>
+        </div>
+        <div class="submit">
+          <button id="run" disabled><i data-icon="play"></i><span>加载路网…</span></button>
+        </div>
+      </aside>
+      <div id="stage">
+        <div id="map"></div>
+        <div id="labels"></div>
+        <div class="toolbar glass">
+          <button data-tool="start"><i data-icon="pin"></i>选起点</button
+          ><button data-tool="end"><i data-icon="flag"></i>选终点</button>
+          <span></span>
+          <button data-tool="block"><i data-icon="block"></i>封路</button
+          ><button data-tool="stop"><i data-icon="stop"></i>停站</button>
+        </div>
+        <div class="maptools glass">
+          <button id="plus" title="放大"><i data-icon="plus"></i></button>
+          <button id="minus" title="缩小"><i data-icon="minus"></i></button>
+          <button id="fit" title="显示完整路线"><i data-icon="fit"></i></button>
+          <button id="tilt" title="查看终点 3D 建筑">3D</button>
+          <button id="layers" title="地图图层"><i data-icon="layers"></i></button>
+        </div>
+        <div id="visibility" class="glass" hidden>
+          <label><input type="checkbox" checked id="metro" />轨道线网</label
+          ><label><input type="checkbox" checked id="tree" />搜索树</label>
+        </div>
+        <div id="toast" class="glass" role="status" hidden></div>
+        <button id="settings"><i data-icon="sliders"></i>设置</button>
+        <div id="results" class="glass" hidden></div>
+        <footer>
+          <span id="scale"></span
+          ><span
+            >©
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
+              >OpenStreetMap contributors</a
+            >
+            · ODbL</span
+          >
+        </footer>
+      </div>
+    </main>
+    <dialog id="guide">
+      <div class="row">
+        <h2>使用指南</h2>
+        <button id="close"><i data-icon="close"></i></button>
+      </div>
+      <h3>在北京路网上做一次对照实验</h3>
+      <p>
+        输入高校或车站，或先选地图工具再点击路口。车轨接驳允许地面用车和地铁组合，排除自行车专用道。骑行接驳避开高速和快速路。纯地铁按最近站的站台计算，不含首次候车和进出站。地面道路只覆盖五环附近的数据框。
+      </p>
+      <h3>读懂算法竞速</h3>
+      <p>
+        两组颜色代表不同的搜索树。播放轴按扩展顺序同步，显示的毫秒数只计搜索与记录，不含加载与绘图。点击算法卡查看对应路线。3D
+        按钮拉近终点，再按一次恢复全程。
+      </p>
+      <p class="equation">w = α × 耗时 + β × 不适 + γ × 换乘罚时</p>
+      <p>
+        不适包括堵车延误、高峰拥挤与步行负担。每次站内换乘额外计 5 分钟偏好罚时。TD
+        按抵达每条边时的时刻更新速度，竞速双方均以物理时间为目标。其他静态算法使用出发时刻的快照。
+      </p>
+      <h3>试试改变约束</h3>
+      <p>
+        封路会关闭最近路段及对应反向边，停站会移除同名站台及相连边，包含穿站列车。点左侧红色记录可撤销。备选路线按同一权重取前三条无环路径，局部路段可能高度重合。
+      </p>
+      <p>
+        等时圈显示各起点可达节点的并集。约饭在所有站台中选总时间或最大时间最小的会面点。两者都按快照物理耗时计算。
+      </p>
+      <p class="muted">
+        教学模拟 · 数据快照 2026-12-25 · 无实时路况、班次或限行信息。请勿用于实际驾驶导航。
+      </p>
+    </dialog>
+    <dialog id="journey">
+      <div class="row">
+        <h2>行程详情</h2>
+        <button id="closeTrip" aria-label="关闭行程"><i data-icon="close"></i></button>
+      </div>
+      <div id="legs"></div>
+    </dialog>
+    <dialog id="lab">
+      <div class="row">
+        <h2>把启发函数放大，会更快吗？</h2>
+        <button id="closeLab" aria-label="关闭实验"><i data-icon="close"></i></button>
+      </div>
+      <p>从 S 到 T 有两条路。调整倍数 k，观察 A* 先取出哪个节点。这个实验只影响下图。</p>
+      <svg
+        id="toy"
+        viewBox="0 0 400 162"
+        role="img"
+        aria-label="S 经 A 到 T 共 9 秒，直接到 T 需要 10 秒"
+      >
+        <path d="M38 119L200 30L362 119" id="detour" />
+        <path d="M38 119H362" id="direct" />
+        <circle cx="38" cy="119" r="19" />
+        <circle cx="200" cy="30" r="19" />
+        <circle cx="362" cy="119" r="19" />
+        <text x="38" y="124">S</text>
+        <text x="200" y="35">A</text>
+        <text x="362" y="124">T</text>
+        <text x="97" y="62">4.5 s</text>
+        <text x="303" y="62">4.5 s</text>
+        <text x="200" y="144">10 s</text>
+      </svg>
+      <label class="weight"
+        >启发倍数 k<input type="range" id="factor" min="0" max="4" value="1" step=".1" /><output
+          id="factorValue"
+        ></output
+      ></label>
+      <p class="equation" id="priority"></p>
+      <p id="demoResult"></p>
+      <p class="muted">
+        k = 0 时退化为 Dijkstra。k ≤ 1 时本例保持下界，放大后最优性可能丢失。把 k 调到 3 试试。
+      </p>
+    </dialog>
+  </body>
+</html>

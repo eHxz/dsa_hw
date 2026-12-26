@@ -6,7 +6,6 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-set PORT=4173
-start "" http://127.0.0.1:4173
-node serve.mjs
+set PORT=0
+node serve.mjs --open
 pause
