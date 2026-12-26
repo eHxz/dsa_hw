@@ -97,8 +97,8 @@ export class KDTree{
    const dx=(this.x[u]-x)*85200,dy=(this.y[u]-y)*111200,q=dx*dx+dy*dy
    if(q<sq||(q===sq&&u<best)){best=u;sq=q}
    const delta=d%2?dy:dx
-   visit(delta<0?this.left[u]:this.right[u],d+1)
-   if(delta*delta<=sq)visit(delta<0?this.right[u]:this.left[u],d+1)
+   visit(delta>0?this.left[u]:this.right[u],d+1)
+   if(delta*delta<=sq)visit(delta>0?this.right[u]:this.left[u],d+1)
   }
   visit(this.root,0)
   return best

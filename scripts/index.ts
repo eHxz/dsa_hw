@@ -18,7 +18,7 @@ for(const [a,b,kind,metres,speed,signals,lanes,layer,name,geometry,flags] of edg
  if(u<0||v<0)continue
  const base=3600*metres/speed+signals*15000
  arcs.push({u,v,kind,metres,base,name,geometry,lanes,layer,signals,speed,flags})
- if(kind>=2&&layer===0&&!(flags&7)){accessible.add(u);accessible.add(v)}
+ if(kind>=2&&kind<6&&layer===0&&!(flags&7)){accessible.add(u);accessible.add(v)}
 }
 const removedEdges=edges.length-arcs.length
 const kd=new KDTree(points.map(p=>p[0]),points.map(p=>p[1]),[...accessible])

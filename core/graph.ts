@@ -41,7 +41,10 @@ export class Graph{
  encode(){
   const out=new Uint8Array(this.bytes)
   let p=0
-  for(const a of Object.values(this))if(ArrayBuffer.isView(a)){
+  // Explicit wire order. Class field emission differs across TS compilers.
+  for(const a of [this.x,this.y,this.row,this.to,this.from,this.back,this.rev,
+   this.base,this.metres,this.offset,this.bends,this.label,this.kind,this.lanes,
+   this.layer,this.speed,this.signals,this.flags]){
    out.set(new Uint8Array(a.buffer,a.byteOffset,a.byteLength),p);p+=a.byteLength
   }
   return out

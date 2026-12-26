@@ -1,0 +1,8 @@
+
+> beijing-commute-graph@1.0.0 test
+> tsx tests/test.ts
+
+PASS heap, iterative SCC, boundary cases, A* counterexample, 200 exhaustive multigraphs including Yen and FIFO TD
+PASS reverse CSR, strong connectivity, ALT rebuild and consistency, all-edge FIFO samples, KD vs scan
+PASS seeded pairs 1000 including unreachable 120
+PASS TD reconstructed arrival 2727988

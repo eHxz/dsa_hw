@@ -55,7 +55,9 @@ export class Model{
    time[e]=base[e]+delay
    stress[e]=k===TRAIN?base[e]*(.08+.6*(a+b)):k===WALK||k===CHANGE?base[e]*.28:
     delay+(k<=2?.22:.045)*base[e]
-   cost[e]=p.alpha*time[e]+p.beta*stress[e]+(k===CHANGE?p.gamma*300000:0)
+   // Round upward once per edge to preserve lower bounds and exact sums
+   // regardless of the order used by bidirectional search.
+   cost[e]=Math.ceil(p.alpha*time[e]+p.beta*stress[e]+(k===CHANGE?p.gamma*300000:0))
   }
   function dynamic(e:number,elapsed:number){
    if(cycling||g.kind[e]>=6)return base[e]

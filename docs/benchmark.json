@@ -1,0 +1,294 @@
+{
+  "runtime": "v24.22.0",
+  "cpu": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+  "paths": [
+    {
+      "method": "dijkstra",
+      "ms": {
+        "mean": 2.1298,
+        "median": 2.0169,
+        "p95": 4.6782
+      },
+      "expanded": {
+        "mean": 17074.16,
+        "median": 16416,
+        "p95": 35827
+      },
+      "scanned": {
+        "mean": 35867.57,
+        "median": 34723,
+        "p95": 75309
+      }
+    },
+    {
+      "method": "astar",
+      "ms": {
+        "mean": 2.2204,
+        "median": 1.71,
+        "p95": 5.5602
+      },
+      "expanded": {
+        "mean": 13476.12,
+        "median": 10966,
+        "p95": 34885
+      },
+      "scanned": {
+        "mean": 28308.62,
+        "median": 23083,
+        "p95": 73216
+      }
+    },
+    {
+      "method": "bi",
+      "ms": {
+        "mean": 1.8603,
+        "median": 1.4209,
+        "p95": 4.7351
+      },
+      "expanded": {
+        "mean": 6611.57,
+        "median": 5389,
+        "p95": 17682
+      },
+      "scanned": {
+        "mean": 13890.76,
+        "median": 11057,
+        "p95": 37312
+      }
+    },
+    {
+      "method": "alt",
+      "ms": {
+        "mean": 1.9927,
+        "median": 1.257,
+        "p95": 6.5408
+      },
+      "expanded": {
+        "mean": 9512.96,
+        "median": 6523,
+        "p95": 30624
+      },
+      "scanned": {
+        "mean": 19968.72,
+        "median": 13770,
+        "p95": 64031
+      }
+    },
+    {
+      "method": "td",
+      "ms": {
+        "mean": 3.0074,
+        "median": 3.0091,
+        "p95": 6.3989
+      },
+      "expanded": {
+        "mean": 17061.57,
+        "median": 15997,
+        "p95": 35572
+      },
+      "scanned": {
+        "mean": 35772.96,
+        "median": 33524,
+        "p95": 74733
+      }
+    }
+  ],
+  "kd": {
+    "mean": 0.0055,
+    "median": 0.0047,
+    "p95": 0.011
+  },
+  "scan": {
+    "mean": 0.3152,
+    "median": 0.231,
+    "p95": 0.6946
+  },
+  "csr": {
+    "mean": 0.4464,
+    "median": 0.4004,
+    "p95": 0.6527
+  },
+  "list": {
+    "mean": 1.1808,
+    "median": 0.8638,
+    "p95": 2.767
+  },
+  "csrBytes": 614560,
+  "heapDelta": 14326720,
+  "checksum": 906001100686,
+  "comparisons": [
+    {
+      "a": "北京大学东门",
+      "b": "国贸",
+      "ref": 45,
+      "estimate": 43.53,
+      "error": -1.47,
+      "url": "https://ditie.mapbar.com/beijing/5CN4wi5ad5jc4uS9Ne7hP_dao_5Rz8qu7hP/"
+    },
+    {
+      "a": "北京大学东门",
+      "b": "西单",
+      "ref": 27,
+      "estimate": 25.21,
+      "error": -1.79,
+      "url": "https://ditie.mapbar.com/beijing/5CN4wi5ad5jc4uS9Ne7hP_dao_8b_5DL7hP"
+    },
+    {
+      "a": "北京西站",
+      "b": "北京大学东门",
+      "ref": 23,
+      "estimate": 24.95,
+      "error": 1.95,
+      "url": "https://ditie.mapbar.com/beijing/5CN4wi8b_7hP_dao_5CN4wi5ad5jc4uS9Ne7hP"
+    },
+    {
+      "a": "崇文门",
+      "b": "北京大学东门",
+      "ref": 38,
+      "estimate": 38.16,
+      "error": 0.16,
+      "url": "https://ditie.mapbar.com/beijing/5q76M79Ne7hP_dao_5CN4wi5ad5jc4uS9Ne7hP"
+    },
+    {
+      "a": "芍药居",
+      "b": "北京大学东门",
+      "ref": 28,
+      "estimate": 27.51,
+      "error": -0.49,
+      "url": "https://ditie.mapbar.com/beijing/8AD8Dl5n57hP_dao_5CN4wi5ad5jc4uS9Ne7hP/"
+    },
+    {
+      "a": "六道口",
+      "b": "五道口",
+      "ref": 37,
+      "estimate": 19.13,
+      "error": -17.87,
+      "url": "https://ditie.mapbar.com/beijing/55j91J5FZ7hP_dao_4wK91J5FZ7hP/"
+    },
+    {
+      "a": "龙泽",
+      "b": "五道口",
+      "ref": 14,
+      "estimate": 16.01,
+      "error": 2.01,
+      "url": "https://ditie.mapbar.com/beijing/9-P6pz7hP_dao_4wK91J5FZ7hP/"
+    },
+    {
+      "a": "西单",
+      "b": "五道口",
+      "ref": 23,
+      "estimate": 26.81,
+      "error": 3.81,
+      "url": "https://ditie.mapbar.com/beijing/8b_5DL7hP_dao_4wK91J5FZ7hP/"
+    },
+    {
+      "a": "五道口",
+      "b": "北京西站",
+      "ref": 31,
+      "estimate": 36.49,
+      "error": 5.49,
+      "url": "https://ditie.mapbar.com/beijing/4wK91J5FZ7hP_dao_5CN4wi8b_7hP/"
+    },
+    {
+      "a": "五道口",
+      "b": "王府井",
+      "ref": 33,
+      "estimate": 36.4,
+      "error": 3.4,
+      "url": "https://ditie.mapbar.com/beijing/4wK91J5FZ7hP_dao_7EB5wS4wL7hP"
+    },
+    {
+      "a": "五道口",
+      "b": "平安里",
+      "ref": 17,
+      "estimate": 21,
+      "error": 4,
+      "url": "https://ditie.mapbar.com/beijing/4wK91J5FZ7hP_dao_5vp5k997C7hP"
+    },
+    {
+      "a": "北京站",
+      "b": "知春路",
+      "ref": 36,
+      "estimate": 33.51,
+      "error": -2.49,
+      "url": "https://ditie.mapbar.com/beijing/5CN4wi7hP_dao_7Vb6Ob8tl7hP/"
+    },
+    {
+      "a": "北京站",
+      "b": "人民大学",
+      "ref": 34,
+      "estimate": 34.42,
+      "error": 0.42,
+      "url": "https://ditie.mapbar.com/beijing/5CN4wi7hP_dao_4ww6mH5ad5jc7hP/"
+    },
+    {
+      "a": "安河桥北",
+      "b": "魏公村",
+      "ref": 18,
+      "estimate": 17.2,
+      "error": -0.8,
+      "url": "https://ditie.mapbar.com/beijing/5k96op6Xb5CN7hP_dao_9jF55i6TH7hP"
+    }
+  ],
+  "mae": 3.2964,
+  "mape": 11.7074,
+  "s": 13698,
+  "t": 21296,
+  "example": [
+    {
+      "method": "dijkstra",
+      "cost": 3190913,
+      "expanded": 25352,
+      "ms": 3190913,
+      "metres": 21307.581989765167,
+      "changes": 0,
+      "stress": 1899345.3499999994,
+      "rail": 0
+    },
+    {
+      "method": "astar",
+      "cost": 3190913,
+      "expanded": 20698,
+      "ms": 3190913,
+      "metres": 21307.581989765167,
+      "changes": 0,
+      "stress": 1899345.3499999994,
+      "rail": 0
+    },
+    {
+      "method": "bi",
+      "cost": 3190913,
+      "expanded": 11573,
+      "ms": 3190913,
+      "metres": 21307.581989765167,
+      "changes": 0,
+      "stress": 1899345.3499999994,
+      "rail": 0
+    },
+    {
+      "method": "alt",
+      "cost": 3190913,
+      "expanded": 13244,
+      "ms": 3190913,
+      "metres": 21307.581989765167,
+      "changes": 0,
+      "stress": 1899345.3499999994,
+      "rail": 0
+    },
+    {
+      "method": "td",
+      "cost": 2727988,
+      "expanded": 24505,
+      "ms": 2727988,
+      "metres": 21307.581989765167,
+      "changes": 0,
+      "stress": 1899345.3499999994,
+      "rail": 0
+    }
+  ],
+  "top3": [
+    3190913,
+    3200623,
+    3203024
+  ]
+}
